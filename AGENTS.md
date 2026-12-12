@@ -65,3 +65,11 @@ Load order is `Overseer.toc`. The global table is `Overseer` (`local O = Oversee
 - The stubbed frames make unknown capitalized methods no-ops, so the tests catch Overseer's own mistakes, not
   misuse of the real widget API. Visual work still needs the client.
 - When a test is added for a fix, break the fix and watch the test fail before trusting it.
+
+## CI and release
+
+- `.github/workflows/ci.yml` runs `make test` under Lua 5.1 (the game's version) on every push and PR.
+- **Releasing is a `vX.Y.Z` tag** (the first is `v0.0.0`). `release.yml` stamps the tag's version into the TOC,
+  runs `make package`, and publishes `Overseer-<version>.zip` with a `release.json` marking it as the WoW Forever
+  (interface 16001) build. The launcher's Addons tab finds it because the website lists `blairham/Overseer` in its
+  `sources.json` and reads the latest release, so a new tag is all an update needs.
