@@ -377,6 +377,9 @@ function Catalog:Render(action, values)
             v = '"' .. v:gsub('"', "'") .. '"'
         elseif f.type == "player" then
             if v:find("%s") then return nil, (f.label or f.key) .. ": a character name has no spaces." end
+            -- "Name-Realm" (a target, a chat link, a copied name) reads to the server as a name that does not
+            -- exist: it looks characters up by bare name. Character names cannot contain "-".
+            v = v:gsub("%-.*$", "")
         end
         out = out:gsub("{" .. f.key .. "}", (v:gsub("%%", "%%%%")))
     end

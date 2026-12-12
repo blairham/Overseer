@@ -66,6 +66,10 @@ _, why = O.Catalog:Render(A["pl.level"], { name = "Arthas", level = "abc" })
 check(why and why:find("number"), "a non-number is refused")
 _, why = O.Catalog:Render(A["pl.appear"], { name = "Two Words" })
 check(why and why:find("spaces"), "a name with spaces is refused")
+eq(O.Catalog:Render(A["pl.levelup"], { name = "Justice-Thunderfury", levels = "24" }), "levelup Justice 24",
+   "a realm suffix is dropped: the server looks characters up by bare name")
+eq(O.Catalog:Render(A["pl.level"], { name = "Justice-Thunderfury", level = "25" }), "character level Justice 25",
+   "a realm suffix is dropped from character level too")
 eq(O.Catalog:Render(A["wd.announce"], { text = "100% off" }), "announce 100% off", "a percent sign survives the template")
 check(#O.Catalog:Search("ban") >= 4, "search finds the ban actions")
 check(#O.Catalog:Search("reload loot") == 1, "search needs every word")

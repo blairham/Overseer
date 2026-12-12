@@ -207,8 +207,8 @@ function UI:ActionList(parent, opts)
     function list:UseTarget(force)
         if not self.who then return end
         if UnitExists("target") and UnitIsPlayer("target") then
-            local name, realm = UnitName("target")
-            if realm and realm ~= "" then name = name .. "-" .. realm end
+            -- The first value only: TrinityCore looks characters up by bare name and has no realm suffix.
+            local name = UnitName("target")
             if force or self.who:GetText() == "" then self.who:SetText(name) end
         elseif force then
             O:Print("Target a player first.")
