@@ -153,7 +153,7 @@ end
 function M.reply(text) M.fire("CHAT_MSG_ADDON", "TrinityCore", text, "WHISPER", "Gamemaster") end
 
 function M.load(root)
-    local toc = io.open(root .. "/Overseer.toc"):read("a")
+    local toc = io.open(root .. "/Overseer.toc"):read("*a")
     for line in toc:gmatch("[^\n]+") do
         if not line:match("^%s*#") and line:match("%.lua%s*$") then
             local path = root .. "/" .. line:gsub("\\", "/"):gsub("%s+$", "")
