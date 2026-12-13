@@ -20,7 +20,7 @@ shows the exact `.command` it sends, so you also learn the commands as you go.
 | **Moderation** | Kick, mute, ban (character or account), unban, ban history |
 | **World** | Announcements, on-screen notices (to everyone or to GMs), game events and their details, finding quests and spells |
 | **Server** | MOTD, save, restart or shutdown with a countdown (or once the server is empty), stop now, cancel, reload data and the config |
-| **Bots** | PlayerbotV2: fleet reports (status, count, list, health, activity, levels, maps, stuck, population), world bot population, log in / out, summon and level the fleet, delete a bot or wipe the fleet |
+| **Bots** | PlayerbotV2: your party (add a bot by class and role, list, call, send home), hiring (the realm's rules and prices, and a teleport to each of the 40 hire brokers by town), fleet reports (status, count, list, health, activity, levels, maps, stuck, population), world bot population, log in / out, summon and level the fleet, delete a bot or wipe the fleet |
 | **Console** | Every command run, with its full output, and a box to run any command at all |
 
 **Pickers**: the spell fields (teach, unlearn, remove auras) have a Pick... button listing your target's

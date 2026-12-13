@@ -57,6 +57,8 @@ UI.ROOMS = {
         { id = "reload",  label = "Reload data" },
     } },
     { id = "bots", label = "Bots", entries = {
+        { id = "party",   label = "My party" },
+        { id = "hire",    label = "Hire brokers" },
         { id = "reports", label = "Reports" },
         { id = "world",   label = "World bots" },
         { id = "fleet",   label = "Fleet" },

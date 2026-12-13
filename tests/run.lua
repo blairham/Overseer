@@ -74,6 +74,15 @@ eq(O.Catalog:Render(A["wd.announce"], { text = "100% off" }), "announce 100% off
 check(#O.Catalog:Search("ban") >= 4, "search finds the ban actions")
 check(#O.Catalog:Search("reload loot") == 1, "search needs every word")
 check(#O.Catalog:Search("zzzz") == 0, "search can find nothing")
+eq(O.Catalog:Render(A["bt.add"], {}), "bot add priest dps", "bot add defaults to a damage priest")
+eq(O.Catalog:Render(A["bt.add"], { class = "warrior", role = "tank" }), "bot add warrior tank", "bot add takes class then role")
+eq(O.Catalog:Render(A["bt.call"], {}), "bot call all", "calling with no name brings every bot")
+check(select(2, O.Catalog:Render(A["bt.dismiss"], {})) ~= nil, "sending a bot home needs a name")
+eq(O.Catalog:Render(A["bt.broker.6110000"], {}), "go creature id 6110000", "a broker card goes to that broker")
+check(#O.Catalog:For("bots", "hire") == 2 + 40, "every hire broker has a card")
+check(#O.Catalog:Search("goldshire") == 1, "a town finds its broker")
+check(A["bt.broker.6110201"].label == "Go to Booty Bay (Black Market Broker)", "an entry's block names the broker kind")
+check(A["bt.status"] ~= nil and A["bt.wipefleet"] ~= nil, "the fleet actions stay in the catalog")
 
 -- ForeverGMPanel parity: each command that panel sends is a catalog action rendering exactly this, in the
 -- argument order of the ForeverCore handler (cs_*.cpp, cs_playerbot_v2.cpp).

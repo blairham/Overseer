@@ -311,7 +311,29 @@ Catalog.actions = {
     { id = "sv.reloadnpc", room = "server", entry = "reload", label = "Reload NPC data", cmd = "reload all npc" },
 
     ------------------------------------------------------------------ Bots (PlayerbotV2, src/modules/PlayerbotV2/Commands/cs_playerbot_v2.cpp)
-    { id = "bt.status",   room = "bots", entry = "reports", label = "System status", cmd = "playerbot status", tags = "playerbot" },
+    -- Your own companions: `.bot add|call|dismiss|list|hire` (every player, not GM-only).
+    { id = "bt.add",      room = "bots", entry = "party", label = "Add a bot to my party", cmd = "bot add {class} {role}",
+      fields = { { key = "class", label = "Class", type = "choice", default = "priest", options = {
+                     { value = "warrior", label = "Warrior" }, { value = "paladin", label = "Paladin" }, { value = "hunter", label = "Hunter" },
+                     { value = "rogue", label = "Rogue" }, { value = "priest", label = "Priest" }, { value = "shaman", label = "Shaman" },
+                     { value = "mage", label = "Mage" }, { value = "warlock", label = "Warlock" }, { value = "druid", label = "Druid" } } },
+                 { key = "role", label = "Role", type = "choice", default = "dps", options = {
+                     { value = "tank", label = "Tank" }, { value = "healer", label = "Healer" }, { value = "dps", label = "Damage" } } } },
+      desc = "Made at your level, geared, and put in your group. On a hired-bots realm it calls a bot you hired, or hires one next to a broker.",
+      tags = "playerbot companion group party hire" },
+    { id = "bt.mine",     room = "bots", entry = "party", label = "My bots", cmd = "bot list",
+      desc = "Your companions, out or saved.", tags = "playerbot companion" },
+    { id = "bt.call",     room = "bots", entry = "party", label = "Call a bot", cmd = "bot call {who}",
+      fields = { { key = "who", label = "Bot", type = "text", default = "all", placeholder = "Bot name, or all" } },
+      desc = "Logs it in if needed, brings it to you and groups it.", tags = "playerbot companion summon party" },
+    { id = "bt.dismiss",  room = "bots", entry = "party", label = "Send a bot home", cmd = "bot dismiss {who}",
+      fields = { { key = "who", label = "Bot", type = "text", placeholder = "Bot name, or all" } },
+      desc = "Logs it out and takes it out of your group; it stays yours.", tags = "playerbot companion party" },
+    { id = "bt.hire",     room = "bots", entry = "hire", label = "Hiring rules here", cmd = "bot hire",
+      desc = "Whether this realm makes you hire, and what each grade costs where you stand.", tags = "playerbot hire price sellsword" },
+    { id = "bt.hiremode", room = "bots", entry = "hire", label = "Hire my bots", cmd = "bot hire {state}", fields = { onoff("state") },
+      desc = "Your own choice, only when the realm leaves it to each player (Playerbot.Hire.Mode 2).", tags = "playerbot hire" },
+    { id = "bt.status",  room = "bots", entry = "reports", label = "System status", cmd = "playerbot status", tags = "playerbot" },
     { id = "bt.count",    room = "bots", entry = "reports", label = "How many bots", cmd = "playerbot count",
       desc = "Bots that exist, are online, and the pool accounts.", tags = "playerbot" },
     { id = "bt.list",     room = "bots", entry = "reports", label = "List bots", cmd = "playerbot list {page}",
@@ -347,6 +369,41 @@ Catalog.actions = {
     { id = "bt.wipefleet", room = "bots", entry = "remove", label = "Delete every bot", cmd = "playerbot wipefleet confirm", danger = true,
       desc = "Hard-deletes every bot character and spawns the fleet from scratch.", tags = "playerbot wipe" },
 }
+
+-- The hire brokers (sql/custom/world/2026_10_31_20_world_forever_hire_brokers.sql and
+-- 2026_11_25_30_world_forever_westfall_sellsword.sql): talk to one to hire a bot. Entries 6110000-6110099 sell
+-- Sellswords (any level), 6110100-6110199 Veterans too (level cap), 6110200-6110299 Legends (level cap).
+-- Each is one `.go creature id` card, so a town name finds its broker in search.
+local BROKERS = {
+    { 6110000, "Goldshire", "A" },        { 6110001, "Kharanos", "A" },          { 6110002, "Dolanaar", "A" },
+    { 6110003, "Lakeshire", "A" },        { 6110004, "Darkshire", "A" },         { 6110005, "Menethil Harbor", "A" },
+    { 6110006, "Southshore", "A" },       { 6110007, "Astranaar", "A" },         { 6110008, "Auberdine", "A" },
+    { 6110009, "Theramore", "A" },        { 6110010, "Thelsamar", "A" },         { 6110011, "Stonetalon Peak", "A" },
+    { 6110012, "Nijel's Point", "A" },    { 6110013, "Feathermoon Stronghold", "A" }, { 6110014, "Aerie Peak", "A" },
+    { 6110030, "Sentinel Hill", "A" },
+    { 6110015, "Razor Hill", "H" },       { 6110016, "Bloodhoof Village", "H" }, { 6110017, "Brill", "H" },
+    { 6110018, "The Crossroads", "H" },   { 6110019, "The Sepulcher", "H" },     { 6110020, "Tarren Mill", "H" },
+    { 6110021, "Splintertree Post", "H" }, { 6110022, "Hammerfall", "H" },       { 6110023, "Camp Taurajo", "H" },
+    { 6110024, "Stonard", "H" },          { 6110025, "Freewind Post", "H" },     { 6110026, "Sun Rock Retreat", "H" },
+    { 6110027, "Kargath", "H" },          { 6110028, "Shadowprey Village", "H" }, { 6110029, "Camp Mojache", "H" },
+    { 6110100, "Stormwind", "A" },        { 6110101, "Ironforge", "A" },         { 6110102, "Darnassus", "A" },
+    { 6110103, "Orgrimmar", "H" },        { 6110104, "Thunder Bluff", "H" },     { 6110105, "Undercity", "H" },
+    { 6110200, "Gadgetzan", "N" },        { 6110201, "Booty Bay", "N" },         { 6110202, "Ratchet", "N" },
+}
+local BROKER_KIND = {
+    [0] = { "Sellsword Captain", "Sellswords at your level, any level." },
+    [1] = { "Veteran Recruiter", "Sellswords, and Veterans in raid gear at the level cap." },
+    [2] = { "Black Market Broker", "Legends in best-in-slot gear, at the level cap." },
+}
+local FACTION = { A = "Alliance", H = "Horde", N = "both factions" }
+for _, b in ipairs(BROKERS) do
+    local kind = BROKER_KIND[math.floor((b[1] - 6110000) / 100)]
+    Catalog.actions[#Catalog.actions + 1] = {
+        id = "bt.broker." .. b[1], room = "bots", entry = "hire",
+        label = "Go to " .. b[2] .. " (" .. kind[1] .. ")", cmd = "go creature id " .. b[1],
+        desc = kind[2] .. " " .. FACTION[b[3]] .. ".", tags = "playerbot hire broker teleport " .. kind[1]:lower(),
+    }
+end
 
 Catalog.byId = {}
 for _, a in ipairs(Catalog.actions) do Catalog.byId[a.id] = a end
