@@ -8,6 +8,8 @@ WoW: Forever client (Classic 1.60.1, `## Interface: 16001`). It has the wood, pa
 pick a player, an item, a place or a creature, and the actions that make sense for it are right there. Every button
 shows the exact `.command` it sends, so you also learn the commands as you go.
 
+![The Desk: connection, quick toggles, shortcuts and recent commands, with the GM bar above](docs/screenshots/desk.jpg)
+
 ## What's in it
 
 | Room | What it's for |
@@ -34,6 +36,17 @@ Plus a **search** over all actions (Ctrl-F or the magnifier), a small **GM bar**
 minimap button.
 
 Destructive actions (bans, kicks, resets, deletes, erases, shutdowns, wiping the bot fleet) show the exact command and wait for Yes.
+
+## Screenshots
+
+| | |
+|---|---|
+| <img src="docs/screenshots/player.jpg" alt="The player card, with the server's reply to Player info (account email and IP blanked out)"><br>The player card, with the server's reply to Player info (account email and IP blanked out) | <img src="docs/screenshots/gift.jpg" alt="Gift an item: the preview shows the tooltip and your character holding it"><br>Gift an item: the preview shows the tooltip and your character holding it |
+| <img src="docs/screenshots/builder.jpg" alt="Find a creature: search by name, pick one, spawn it"><br>Find a creature: search by name, pick one, spawn it | <img src="docs/screenshots/tickets.jpg" alt="Tickets: bugs, complaints and suggestions, with assign, comment and close"><br>Tickets: bugs, complaints and suggestions, with assign, comment and close |
+| <img src="docs/screenshots/gm-state.jpg" alt="My GM state: every toggle with On and Off"><br>My GM state: every toggle with On and Off | <img src="docs/screenshots/travel.jpg" alt="Travel: teleport yourself, a player or a group"><br>Travel: teleport yourself, a player or a group |
+| <img src="docs/screenshots/moderation.jpg" alt="Moderation: kick, mute and unmute the player named at the top"><br>Moderation: kick, mute and unmute the player named at the top | <img src="docs/screenshots/bots.jpg" alt="Bots: run the PlayerbotV2 fleet"><br>Bots: run the PlayerbotV2 fleet |
+| <img src="docs/screenshots/console.jpg" alt="Console: every command run, with its full output"><br>Console: every command run, with its full output | <img src="docs/screenshots/search.jpg" alt="Search: every action, by what it does"><br>Search: every action, by what it does |
+| <img src="docs/screenshots/settings.jpg" alt="Settings"><br>Settings | |
 
 ## How it talks to the server
 
@@ -71,6 +84,10 @@ Then `/ov` in game.
 `make test` runs the headless tests: every file loads in TOC order against a stubbed WoW API, then the tests drive
 the transport, the catalog, gifting and every screen. Needs `lua` (5.1 or newer). It can't stand in for the game,
 so anything visual still needs a look in the client.
+
+The screenshots in `docs/screenshots/` come from `/ov shots`: in the game, it opens each screen in turn and takes a
+screenshot of it (PNG, in the game's `Screenshots` folder, in the order it prints). Crop them to the window and
+check them before committing: the player card shows the account's email and last IP.
 
 `Data/` is generated: `make data` rebuilds it with `tools/gendata.py` from the server's world database (the
 spells each class trainer teaches, the display ids objects use) and the client's DB2 files (spell, class and skill

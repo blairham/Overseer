@@ -126,6 +126,7 @@ end
 --   /ov spy [name]   open the player card for name (or your target)
 --   /ov reset        put the window back in the middle of the screen
 --   /ov probe        test the connection to the server again
+--   /ov shots        open each screen in turn and take a screenshot of it (for the README)
 ----------------------------------------------------------------------
 SLASH_OVERSEER1 = "/overseer"
 SLASH_OVERSEER2 = "/ov"
@@ -145,9 +146,11 @@ SlashCmdList.OVERSEER = function(input)
         if O.Window then O.Window:ResetPosition() end
     elseif verb == "probe" then
         O.Transport:Probe(true)
+    elseif verb == "shots" then
+        if O.Shots then O.Shots:Run() end
     elseif verb == "search" then
         if O.Window then O.Window:OpenSearch(rest) end
     else
-        O:Print("/ov - open or close  |  /ov bar  |  /ov run <command>  |  /ov spy [name]  |  /ov search <text>  |  /ov reset  |  /ov probe")
+        O:Print("/ov - open or close  |  /ov bar  |  /ov run <command>  |  /ov spy [name]  |  /ov search <text>  |  /ov reset  |  /ov probe  |  /ov shots")
     end
 end

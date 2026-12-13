@@ -39,7 +39,8 @@ Load order is `Overseer.toc`. The global table is `Overseer` (`local O = Oversee
 - `Core/Favorites.lua`: starred players, items, creatures, objects and places (`OverseerDB.favorites[kind]`).
 - `Core/Log.lua`: the command log. `Core/Boot.lua`: runs every module's `Init` at `ADDON_LOADED`.
 - `UI/Widgets.lua`: the widget kit. `UI/Rooms.lua`: rooms and entries. `UI/ActionList.lua`: catalog actions drawn
-  as cards. `UI/Window.lua`, `UI/Bar.lua`, `UI/Minimap.lua`.
+  as cards. `UI/Window.lua`, `UI/Bar.lua`, `UI/Minimap.lua`. `UI/Shots.lua`: `/ov shots`, the screenshot tour behind
+  `docs/screenshots/`.
 - `Screens/*.lua`: custom screens (Desk, Tickets, Console, Gift, Builder pickers, Favorites, Search, Settings), registered with `UI:Screen`.
 - `tests/wow.lua`: the stubbed client. `tests/run.lua`: the tests.
 - `Data/*.lua`: **generated** by `tools/gendata.py` (with `tools/db2.py`, a WDC5 reader) from the world database

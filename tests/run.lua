@@ -817,6 +817,18 @@ bar.__scripts.OnDragStart(bar)
 bar.__scripts.OnDragStop(bar)
 eq(O.db.bar.left, 100, "dropping the bar saves where it is")
 
+------------------------------------------------------------------ the screenshot tour
+do
+    local shots, opened = 0, {}
+    local printedBefore = #W.printed
+    O.Shots:Run(function() shots = shots + 1; opened[shots] = O.Window:IsShown() end)
+    W.advance((2 * O.Shots.SETTLE + O.Shots.GAP) * #O.Shots.TOUR + 1)
+    eq(shots, #O.Shots.TOUR, "the tour takes one screenshot per stop")
+    for i = 1, shots do check(opened[i], "the window is open for screenshot " .. i) end
+    check(not O.Shots.running, "the tour finishes")
+    for i = printedBefore + 1, #W.printed do check(not W.printed[i]:find("could not"), "every tour stop opens and readies: " .. W.printed[i]) end
+end
+
 ------------------------------------------------------------------
 print(string.format("%d passed, %d failed", passed, failed))
 os.exit(failed == 0 and 0 or 1)

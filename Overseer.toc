@@ -32,6 +32,7 @@ UI\ActionList.lua
 UI\Window.lua
 UI\Bar.lua
 UI\Minimap.lua
+UI\Shots.lua
 
 # Screens
 Screens\Desk.lua
