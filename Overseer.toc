@@ -1,6 +1,6 @@
 ## Interface: 16001
 ## Title: |cffFFD700Overseer|r |cff888888GM Tools|r
-## Notes: Game master tools for TrinityCore servers: find a player, creature, item or place, then act on it.
+## Notes: A GM control panel for WoW Forever: find a player, item, creature or place and act on it in one click, no .commands to memorize.
 ## Author: blairham
 ## Version: 0.0.0-dev
 ## SavedVariables: OverseerDB
