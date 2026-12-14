@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.1](https://github.com/blairham/Overseer/compare/v0.1.0...v0.1.1) (2026-12-14)
+
+
+### Fixed
+
+* say what Overseer is for in the launcher's addon card ([#9](https://github.com/blairham/Overseer/issues/9)) ([fbf42ed](https://github.com/blairham/Overseer/commit/fbf42edbc106111d5d840f52e47c45ee661f4cf3))
+
 ## [0.1.0](https://github.com/blairham/Overseer/compare/v0.0.0...v0.1.0) (2026-12-13)
 
 
