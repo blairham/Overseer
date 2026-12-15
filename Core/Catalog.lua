@@ -12,8 +12,9 @@
 --   danger   destructive: asks first (settings.confirmDanger), drawn in red
 --   target   "player", "creature" or "object": works on what you have targeted; said on the card
 --   tags     extra words the search matches
---   picker   on a field: "spell", "skill" or "profession" adds a Pick... button with a list (Core/Picks.lua)
--- Commands and argument orders are checked against ForeverCore's src/server/scripts/Commands/cs_*.cpp.
+--   picker   on a field: "spell", "skill", "profession" or "enchant" adds a Pick... button with a list (Core/Picks.lua)
+-- Commands and argument orders are checked against ForeverCore's src/server/scripts/Commands/cs_*.cpp (and the
+-- custom scripts under src/server/scripts/Custom, where a row says so).
 ----------------------------------------------------------------------
 local O = Overseer
 local Catalog = O:Module("Catalog")
@@ -170,6 +171,25 @@ Catalog.actions = {
       fields = { { key = "item", label = "Item id or link", type = "text" }, { key = "count", label = "Count", type = "number", default = "1" } } },
     { id = "it.addto",    room = "items", entry = "more", label = "Add item to a player", cmd = "additem to {name} {item} {count}",
       fields = { P_REQ, { key = "item", label = "Item id or link", type = "text" }, { key = "count", label = "Count", type = "number", default = "1" } } },
+    -- `item enchant <slot> <enchant>` is ForeverCore's own, in src/server/scripts/Custom/Classic/world/
+    -- classic_item_commands.cpp, not a cs_*.cpp: on the selected player, or on you with nobody selected; the slot is
+    -- a name or 0-18, the enchant a SpellItemEnchantment id, an enchanting recipe link, or 0 to take the permanent
+    -- enchant off. Same permission as .additem.
+    { id = "it.enchant",  room = "items", entry = "more", label = "Enchant an equipped item", cmd = "item enchant {slot} {enchant}",
+      target = "player", desc = "Your target's gear, or yours.", tags = "enchant gear item weapon armor",
+      fields = { { key = "slot", label = "Slot", type = "choice", default = "mainhand", options = {
+                     { value = "mainhand", label = "Main hand" }, { value = "offhand", label = "Off hand" },
+                     { value = "ranged", label = "Ranged" }, { value = "head", label = "Head" },
+                     { value = "neck", label = "Neck" }, { value = "shoulders", label = "Shoulders" },
+                     { value = "back", label = "Back" }, { value = "chest", label = "Chest" },
+                     { value = "shirt", label = "Shirt" }, { value = "tabard", label = "Tabard" },
+                     { value = "wrists", label = "Wrists" }, { value = "hands", label = "Hands" },
+                     { value = "waist", label = "Waist" }, { value = "legs", label = "Legs" },
+                     { value = "feet", label = "Feet" }, { value = "finger1", label = "Ring 1" },
+                     { value = "finger2", label = "Ring 2" }, { value = "trinket1", label = "Trinket 1" },
+                     { value = "trinket2", label = "Trinket 2" } } },
+                 { key = "enchant", label = "Enchant", type = "text", picker = "enchant",
+                   placeholder = "Enchant id, or 0 to remove" } } },
     { id = "it.mailitems", room = "items", entry = "mail", label = "Mail items", cmd = "send items {name} {subject} {body} {items}",
       fields = { P_REQ, { key = "subject", label = "Subject", type = "quoted" }, { key = "body", label = "Text", type = "quoted" },
                  { key = "items", label = "Items (id:count id:count ...)", type = "text" } } },

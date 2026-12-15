@@ -1,7 +1,7 @@
 """A small reader for the client's WDC5 DB2 files (the WoW: Forever client, 1.60.1).
 
 Only what Overseer's data generator needs: plain (non-sparse) tables, every field storage kind, the id list,
-the copy table and inline strings. Encrypted sections that the extract left zero-filled are skipped.
+the copy table, the relationship map and inline strings. Encrypted sections that the extract left zero-filled are skipped.
 Layout per wowdev.wiki/DB2 (WDC3, which WDC5 extends with a 128-byte schema string after the version).
 """
 import struct
@@ -48,7 +48,9 @@ class DB2:
 
     def rows(self):
         """Yield (id, values, at): an array field is a list; `at` is the record's position for string().
-        Strings are raw offsets until string() reads them."""
+        Strings are raw offsets until string() reads them. A table with a relationship map (a parent foreign key
+        kept out of the record, like SpellEffect's SpellID) gets that key as one more value after the stored
+        fields, which is where the client's field list puts it."""
         data = self.data
         live = [sec for sec in self.sections if sec["records"]]
         self._rec_total = sum(sec["records"] * self.record_size for sec in live)
@@ -65,6 +67,13 @@ class DB2:
             ids = list(struct.unpack_from("<%dI" % (sec["id_list"] // 4), data, o)) if sec["id_list"] else None
             o += sec["id_list"]
             copies = [struct.unpack_from("<II", data, o + 8 * i) for i in range(sec["copies"])]
+            o += 8 * sec["copies"]
+            parents = {}
+            if sec["relationships"]:
+                n = struct.unpack_from("<I", data, o)[0]       # entries, min id, max id, then (foreign id, index)
+                for j in range(n):
+                    foreign, index = struct.unpack_from("<II", data, o + 12 + 8 * j)
+                    parents[index] = foreign
             sec_virtual = virtual
             virtual += rec_bytes
             if sec["key"] and not any(data[base:base + rec_bytes]):
@@ -74,6 +83,8 @@ class DB2:
                 at = base + r * self.record_size
                 rec = data[at:at + self.record_size]
                 values = [self._field(rec, i) for i in range(len(self.storage))]
+                if sec["relationships"]:
+                    values.append(parents.get(r, 0))
                 rid = ids[r] if ids else values[self.id_index]
                 vat = sec_virtual + r * self.record_size
                 out[rid] = (values, vat)
@@ -109,7 +120,7 @@ class DB2:
 
     def value(self, rid, values, i):
         """Field i of a row, with common-data fields resolved (their default is val1)."""
-        if self.storage[i][3] == 2:
+        if i < len(self.storage) and self.storage[i][3] == 2:
             return self.common[i].get(rid, self.storage[i][4])
         return values[i]
 

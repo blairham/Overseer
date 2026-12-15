@@ -5,7 +5,9 @@
 --   skill       every skill line worth setting (O.Data.skills), in groups; fills the skill id
 --   profession  the skill lines with recipes, which `learn all recipes` knows; fills the English name,
 --               which is what that command matches
--- A catalog field asks for one with `picker = "spell"|"skill"|"profession"` (UI/Picker.lua draws it).
+--   enchant     every permanent enchant a spell puts on an item (O.Data.enchants), grouped by the slot its
+--               recipe goes on; fills the SpellItemEnchantment id `item enchant` takes
+-- A catalog field asks for one with `picker = "spell"|"skill"|"profession"|"enchant"` (UI/Picker.lua draws it).
 ----------------------------------------------------------------------
 local O = Overseer
 local Picks = O:Module("Picks")
@@ -53,6 +55,16 @@ function Picks.Rows(kind, text, classId)
             local id, level, name = s[1], s[2], s[3]
             if matches(name .. " " .. id, ws) then
                 out[#out + 1] = { value = tostring(id), label = name, note = level > 0 and ("level " .. level) or "", id = id }
+            end
+        end
+    elseif kind == "enchant" then
+        for _, g in ipairs(O.Data.enchants or {}) do
+            for _, e in ipairs(g[2]) do
+                local id, recipe, name = e[1], e[2], e[3]
+                if matches(recipe .. " " .. name .. " " .. g[1] .. " " .. id, ws) then
+                    out[#out + 1] = { value = tostring(id), label = recipe, note = name ~= recipe and (g[1] .. ": " .. name) or g[1],
+                                      id = id }
+                end
             end
         end
     else

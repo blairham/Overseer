@@ -1,5 +1,5 @@
 ----------------------------------------------------------------------
--- Overseer - the picker: choose a spell, skill or profession from a list instead of typing its id.
+-- Overseer - the picker: choose a spell, skill, profession or enchant from a list instead of typing its id.
 --
 -- One window, shared, over everything: a title, the class (spells only, starting on your target's class or
 -- yours), a filter box, and the rows (name, level or group, id). A click puts the row's value in the field
@@ -11,7 +11,7 @@ local C = O.Colors
 local Picks = O.Picks
 
 local ROW_H = 24
-local TITLE = { spell = "Pick a spell", skill = "Pick a skill", profession = "Pick a profession" }
+local TITLE = { spell = "Pick a spell", skill = "Pick a skill", profession = "Pick a profession", enchant = "Pick an enchant" }
 
 local p    -- the window, built on first use
 
@@ -103,7 +103,7 @@ local function build()
     end
 end
 
--- Open the picker for `kind` ("spell", "skill", "profession"); onPick(value, row) gets the choice.
+-- Open the picker for `kind` ("spell", "skill", "profession", "enchant"); onPick(value, row) gets the choice.
 function UI:OpenPicker(kind, onPick)
     if not p then build() end
     p.kind, p.onPick = kind, onPick

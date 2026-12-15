@@ -14,6 +14,11 @@ Sources, all read-only:
         ChrClasses             class names
         SkillLine              skill names and categories
         GameObjectDisplayInfo  an object display id's model (FileDataID)
+        SpellEffect            which spells put a permanent enchant on an item (effect 53), and which enchant
+        SpellItemEnchantment   enchant names
+        SpellEquippedItems     what a spell can be cast on, for the enchant picker's slot groups
+
+`--only enchants` (or any comma list of generator names) runs just those; Data/Enchants.lua needs no database.
 
 The output is deterministic (sorted), so a regenerate that changes nothing leaves `git diff` empty.
 Nothing from ForeverGMPanel is used: it carries no license.
@@ -141,14 +146,100 @@ def object_models(args):
     return "\n".join(lines) + "\n", len(models)
 
 
+# The enchant picker's groups, in the order shown. A recipe's group comes from SpellEquippedItems: the item class
+# (2 weapon, 4 armor), the inventory types it accepts (a mask of 1 << InventoryType) and the subclasses (a mask).
+ENCHANT_GROUPS = ["Weapon", "Two-hand weapon", "Ranged", "Shield", "Head", "Shoulders", "Cloak", "Chest", "Bracers",
+                  "Gloves", "Belt", "Legs", "Boots", "Neck", "Ring", "Off-hand", "Other"]
+ARMOR_SLOTS = [(1, "Head"), (3, "Shoulders"), (16, "Cloak"), (5, "Chest"), (20, "Chest"), (9, "Bracers"),
+               (10, "Gloves"), (6, "Belt"), (7, "Legs"), (8, "Boots"), (2, "Neck"), (11, "Ring"), (14, "Shield"),
+               (23, "Off-hand")]
+TWO_HAND = (1 << 1) | (1 << 5) | (1 << 6) | (1 << 8) | (1 << 10)          # 2H axe, 2H mace, polearm, 2H sword, staff
+RANGED = (1 << 2) | (1 << 3) | (1 << 16) | (1 << 18) | (1 << 19)          # bow, gun, thrown, crossbow, wand
+SPELL_EFFECT_ENCHANT_ITEM = 53
+
+
+def enchant_group(equipped):
+    if not equipped:
+        return "Other"
+    cls, inv, sub = equipped
+    if cls == 2:
+        if sub and not sub & ~TWO_HAND:
+            return "Two-hand weapon"
+        if sub and not sub & ~RANGED:
+            return "Ranged"
+        return "Weapon"
+    if cls == 4:
+        if sub == 1 << 6:                                 # armor subclass 6 is shields
+            return "Shield"
+        slots = {title for bit, title in ARMOR_SLOTS if inv & (1 << bit)}
+        if len(slots) == 1:
+            return slots.pop()
+    return "Other"
+
+
+def usable(name):
+    low = name.lower()
+    return name.strip() and "[dnt]" not in low and "test" not in low.split() and not low.startswith("test")
+
+
+def enchants(args):
+    spell_names = names(os.path.join(args.dbc, "SpellName.db2"))
+    enchant_names = names(os.path.join(args.dbc, "SpellItemEnchantment.db2"))
+    eq = DB2(os.path.join(args.dbc, "SpellEquippedItems.db2"))
+    equipped = {}
+    for rid, v, _ in eq.rows():                          # SpellID, EquippedItemClass, InvTypes mask, Subclass mask
+        equipped.setdefault(eq.value(rid, v, 0), (eq.value(rid, v, 1), eq.value(rid, v, 2), eq.value(rid, v, 3)))
+    se = DB2(os.path.join(args.dbc, "SpellEffect.db2"))
+    by_enchant = {}
+    for rid, v, _ in se.rows():                          # Effect is field 3, EffectMiscValue[2] 25, SpellID 29
+        if se.value(rid, v, 3) != SPELL_EFFECT_ENCHANT_ITEM:
+            continue
+        enchant, spell = se.value(rid, v, 25)[0], se.value(rid, v, 29)
+        spell_name, enchant_name = spell_names.get(spell, ""), enchant_names.get(enchant, "")
+        if enchant > 0 and usable(spell_name) and usable(enchant_name):
+            # Several spells can apply one enchant (a recipe and a scroll, say): label it with an "Enchant ..."
+            # recipe when there is one, then by name and id, so the choice is stable.
+            key = (not spell_name.startswith("Enchant "), spell_name, spell)
+            if enchant not in by_enchant or key < by_enchant[enchant][0]:
+                by_enchant[enchant] = (key, spell_name, enchant_name, enchant_group(equipped.get(spell)))
+    groups = {title: [] for title in ENCHANT_GROUPS}
+    for enchant, (_, spell_name, enchant_name, group) in by_enchant.items():
+        groups[group].append((spell_name, enchant, enchant_name))
+    lines = [header("permanent enchants for the enchant picker, from the client's SpellEffect (effect 53)")]
+    lines.append("-- { title, { { enchant id, recipe spell name, enchant name }, ... } } in display order; the id is")
+    lines.append("-- a SpellItemEnchantment ID, what `item enchant <slot> <enchant>` takes.")
+    lines.append("O.Data.enchants = {")
+    for title in ENCHANT_GROUPS:
+        if not groups[title]:
+            continue
+        lines.append("    { %s, {" % lua_str(title))
+        for spell_name, enchant, enchant_name in sorted(groups[title]):
+            lines.append("        { %d, %s, %s }," % (enchant, lua_str(spell_name), lua_str(enchant_name)))
+        lines.append("    } },")
+    lines.append("}")
+    return "\n".join(lines) + "\n", len(by_enchant)
+
+
+GENERATORS = (("class_spells", "ClassSpells.lua", class_spells), ("skills", "Skills.lua", skills),
+              ("object_models", "ObjectModels.lua", object_models), ("enchants", "Enchants.lua", enchants))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--dbc", default=DEFAULT_DBC, help="the client's DB2 folder (enUS)")
     ap.add_argument("--mysql", default=DEFAULT_MYSQL, help="a command that runs SQL from stdin on the world database")
     ap.add_argument("--out", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "Data"))
+    ap.add_argument("--only", help="comma-separated generators to run (%s); default all"
+                    % ", ".join(g[0] for g in GENERATORS))
     args = ap.parse_args()
+    only = set(args.only.split(",")) if args.only else {g[0] for g in GENERATORS}
+    unknown = only - {g[0] for g in GENERATORS}
+    if unknown:
+        ap.error("unknown generator(s): " + ", ".join(sorted(unknown)))
     os.makedirs(args.out, exist_ok=True)
-    for fname, fn in (("ClassSpells.lua", class_spells), ("Skills.lua", skills), ("ObjectModels.lua", object_models)):
+    for name, fname, fn in GENERATORS:
+        if name not in only:
+            continue
         text, n = fn(args)
         with open(os.path.join(args.out, fname), "w", encoding="utf-8") as fh:
             fh.write(text)

@@ -170,6 +170,9 @@ local parity = {
     { "sv.idlerestart", {}, "server idlerestart 300" },
     { "sv.idleshutdown", { seconds = "60", reason = "patch" }, "server idleshutdown 60 patch" },
     { "sv.exit", {}, "server exit" },
+    { "it.enchant", { enchant = "1900" }, "item enchant mainhand 1900" },
+    { "it.enchant", { slot = "chest", enchant = "1891" }, "item enchant chest 1891" },
+    { "it.enchant", { slot = "back", enchant = "0" }, "item enchant back 0" },
     { "sv.reloadconfig", {}, "reload config" },
 }
 for _, p in ipairs(parity) do
@@ -593,6 +596,31 @@ eq(recipeCard.preview:GetText(), ".learn all recipes Tailoring", "picking Tailor
 for _, id in ipairs({ "pl.unlearn", "pl.unaura", "pl.unauraself" }) do
     check(pickBlock(charList.cards[id], "spell").pick ~= nil, id .. " has a spell picker")
 end
+
+-- Enchants: Crusader is 1900 (SpellItemEnchantment), applied by the recipe Enchant Weapon - Crusader (spell 20034).
+local function row(rows, value) for _, r in ipairs(rows) do if r.value == value then return r end end end
+local crusader = row(PK.Rows("enchant", "crusader"), "1900")
+check(crusader ~= nil, "the enchant picker finds Crusader by name")
+eq(crusader and crusader.label, "Enchant Weapon - Crusader", "labeled with its recipe")
+check(crusader and crusader.note:find("Weapon", 1, true) and crusader.note:find("Crusader", 1, true), "noted with its group and enchant name")
+check(row(PK.Rows("enchant", "1900"), "1900") ~= nil, "and by its id")
+check(row(PK.Rows("enchant", "weapon crusader"), "1900") ~= nil, "and by group and name together")
+check(row(PK.Rows("enchant", "greater stats"), "1891") ~= nil, "the +4 stats chest enchant is 1891")
+eq(#PK.Rows("enchant", "no such enchant anywhere"), 0, "an unmatched filter lists nothing")
+local itemList = O.Window:Open("items", "more")
+local enchantCard = itemList.cards["it.enchant"]
+local eb = pickBlock(enchantCard, "enchant")
+check(eb and eb.pick, "Enchant an equipped item has a Pick button")
+eb.pick:GetScript("OnClick")()
+eq(picker.kind, "enchant", "it opens the enchant picker")
+eq(picker.title:GetText(), "Pick an enchant", "titled for enchants")
+check(not picker.class:IsShown(), "with no class row")
+picker.filter:SetText("crusader"); picker:Refresh()
+local cr
+for _, r in ipairs(picker.rows) do if r:IsShown() and r.item.value == "1900" then cr = r end end
+check(cr ~= nil, "Crusader is listed")
+if cr then cr:GetScript("OnClick")(cr) end
+eq(eb.widget:GetText(), "1900", "picking Crusader fills 1900")
 
 ------------------------------------------------------------------ tickets
 local TK = O.Tickets

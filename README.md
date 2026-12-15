@@ -16,7 +16,7 @@ shows the exact `.command` it sends, so you also learn the commands as you go.
 |---|---|
 | **Desk** | Connection status, quick toggles (GM, visible, fly, god, whispers, cooldowns, cast time, mana, water walking, flight paths), quick actions (morph, size, auras, kill, respawn, bank, mailbox), shortcuts, recent commands, and **Tickets**: bug, complaint and suggestion tickets with unread marks, sorting, assign, comment, close and the player's card, kept current as any GM changes them |
 | **Players** | The player card: one name at the top, then go to, summon, revive, repair, freeze, info, level, money, rename, resets, learning spells, professions and skills, removing auras, and finding alts by account, IP or email; deleted characters (list, restore, purge), erase, and character dumps |
-| **Items** | **Gift an item**: search any item or item set, preview it (tooltip and your character wearing it), then give it to anyone, straight into their bags or by mail |
+| **Items** | **Gift an item**: search any item or item set, preview it (tooltip and your character wearing it), then give it to anyone, straight into their bags or by mail; enchant an equipped item, picking the enchant by name |
 | **Travel** | Teleport yourself, a player or a group; coordinates; find and save places |
 | **Builder** | **Find a creature / an object**: search by name or entry, see it turning in 3D, then spawn it, try it for a moment, go to one or list where it spawns; spawn (saved or for now), move, turn, use, inspect, list and delete creatures and objects; make a creature follow, come, say or yell |
 | **Moderation** | Kick, mute, ban (character or account), unban, ban history |
@@ -26,7 +26,9 @@ shows the exact `.command` it sends, so you also learn the commands as you go.
 | **Console** | Every command run, with its full output, and a box to run any command at all |
 
 **Pickers**: the spell fields (teach, unlearn, remove auras) have a Pick... button listing your target's
-class's trainer spells by level; setskill lists every skill, and learn all recipes the professions with recipes.
+class's trainer spells by level; setskill lists every skill, learn all recipes the professions with recipes, and
+Enchant an equipped item (Items) every permanent enchant, by the slot its recipe goes on, searchable by recipe name,
+enchant name or id.
 
 **Favorites**: star players (on the player bar), items (on the gift screen), creatures and objects (in the
 Builder) and places (saving one with `.tele add` stars it). Each room lists its own, the Desk lists them all, and
@@ -91,8 +93,9 @@ check them before committing: the player card shows the account's email and last
 
 `Data/` is generated: `make data` rebuilds it with `tools/gendata.py` from the server's world database (the
 spells each class trainer teaches, the display ids objects use) and the client's DB2 files (spell, class and skill
-names, object models). It only reads; the defaults point at the kind cluster and `~/forever-server/data/dbc/enUS`,
-and `--mysql` / `--dbc` change them.
+names, object models, permanent enchants). It only reads; the defaults point at the kind cluster and
+`~/forever-server/data/dbc/enUS`, and `--mysql` / `--dbc` change them. `--only enchants` rebuilds just
+`Data/Enchants.lua`, which needs no database.
 
 See [docs/DESIGN.md](docs/DESIGN.md) for the design and what comes next, and [AGENTS.md](AGENTS.md) for how
 the code is laid out.

@@ -12,6 +12,7 @@ Core\Init.lua
 Data\ClassSpells.lua
 Data\Skills.lua
 Data\ObjectModels.lua
+Data\Enchants.lua
 Core\Palette.lua
 Core\Style.lua
 Core\Transport.lua
