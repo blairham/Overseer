@@ -2,8 +2,8 @@
 -- Overseer - Items > Gift an item: find any item or item set, preview it, give it to anyone.
 --
 --   left    a search (Items or Sets), then the results: icon, name in its quality color, id. Before a
---           search, the items gifted lately. Hover for the tooltip, shift-click to link it in chat.
---   right   the preview: your character wearing it (gear only; drag to turn), the item's tooltip, and
+--           search, the items gifted lately. Click one to preview it, shift-click to link it in chat.
+--   right   the preview: your character wearing it (gear only; drag to turn), the item's tooltip text, and
 --           the gift: who (a name, Me, Target), how many, into their bags or by mail.
 -- A number or a shift-clicked link in the search box is that item directly, no server round trip.
 ----------------------------------------------------------------------
@@ -66,15 +66,9 @@ UI:Screen("gift", { Build = function(parent)
         r.id:SetPoint("RIGHT", -8, 0)
         r:SetScript("OnEnter", function(self)
             if not self.selected then hl:SetVertexColor(C.panel.r, C.panel.g, C.panel.b, 0.9) end
-            if self.item and not self.item.set then
-                GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-                GameTooltip:SetHyperlink("item:" .. self.item.id)
-                GameTooltip:Show()
-            end
         end)
         r:SetScript("OnLeave", function(self)
             if not self.selected then hl:SetVertexColor(C.panel.r, C.panel.g, C.panel.b, 0) end
-            GameTooltip:Hide()
         end)
         r:SetScript("OnClick", function(self)
             if IsModifiedClick and IsModifiedClick("CHATLINK") and self.item and not self.item.set then
@@ -189,9 +183,92 @@ UI:Screen("gift", { Build = function(parent)
     s.modelHint:SetPoint("TOP", model, "BOTTOM", 0, -2)
     s.modelHint:SetText("Drag to turn")
 
-    -- The item's own tooltip, drawn inside the panel.
-    local tip = CreateFrame("GameTooltip", "OverseerGiftTooltip", right, "GameTooltipTemplate")
-    s.tip = tip
+    -- The item's tooltip text, drawn as the panel's own text. Not a shown GameTooltip: a tooltip addon
+    -- (PrettyTooltip and the like) redraws any shown, anchored tooltip in a frame of its own at the TOOLTIP
+    -- strata, so an inline one escaped the panel, covered the form and stayed up for as long as the item
+    -- was selected. A scanner that is never anchored reads the lines; they go in a scroll area right of the
+    -- model and above the form. The screen shows no floating tooltip at all: the panel is the preview.
+    local scan = CreateFrame("GameTooltip", "OverseerGiftScanner", UIParent, "GameTooltipTemplate")
+    local tipBox, tipChild = UI:Scroll(right)
+    tipBox:Hide()
+    s.scan, s.tipBox, s.tipLines = scan, tipBox, {}
+
+    -- The item's tooltip as lines: { left, right, r, g, b, rr, rg, rb }.
+    function s:ReadTip(id)
+        scan:SetOwner(UIParent, "ANCHOR_NONE")
+        scan:ClearLines()
+        scan:SetHyperlink("item:" .. id)
+        local lines = {}
+        for i = 1, scan:NumLines() or 0 do
+            local l, r = _G["OverseerGiftScannerTextLeft" .. i], _G["OverseerGiftScannerTextRight" .. i]
+            local lt = l and l:GetText()
+            local rt = r and r:IsShown() and r:GetText()
+            if (lt and lt ~= "") or (rt and rt ~= "") then
+                local line = { left = lt or "" }
+                line.r, line.g, line.b = 1, 1, 1
+                if l then line.r, line.g, line.b = l:GetTextColor() end
+                if rt and rt ~= "" then
+                    line.right = rt
+                    line.rr, line.rg, line.rb = r:GetTextColor()
+                end
+                lines[#lines + 1] = line
+            end
+        end
+        scan:Hide()
+        return lines
+    end
+
+    function s:DrawTip(lines)
+        local width = self.tipBox:ContentWidth() - 8
+        local y = 4
+        for i, line in ipairs(lines) do
+            local row = self.tipLines[i]
+            if not row then
+                row = { left = UI:Text(tipChild, i == 1 and 14 or 12, i == 1 and "medium" or "body"),
+                        right = UI:Text(tipChild, 12, "body") }
+                row.left:SetWordWrap(true)
+                row.right:SetJustifyH("RIGHT")
+                self.tipLines[i] = row
+            end
+            row.left:ClearAllPoints()
+            row.left:SetPoint("TOPLEFT", tipChild, "TOPLEFT", 4, -y)
+            row.left:SetText(line.left)
+            row.left:SetTextColor(line.r or 1, line.g or 1, line.b or 1)
+            row.left:Show()
+            if line.right then
+                row.right:ClearAllPoints()
+                row.right:SetPoint("TOPRIGHT", tipChild, "TOPRIGHT", -4, -y)
+                row.right:SetText(line.right)
+                row.right:SetTextColor(line.rr or 1, line.rg or 1, line.rb or 1)
+                row.right:Show()
+                row.left:SetWidth(math.max(20, width - row.right:GetStringWidth() - 12))
+            else
+                row.right:Hide()
+                row.left:SetWidth(width)
+            end
+            y = y + row.left:GetStringHeight() + (i == 1 and 6 or 3)
+        end
+        for i = #lines + 1, #self.tipLines do
+            self.tipLines[i].left:Hide(); self.tipLines[i].right:Hide()
+        end
+        self.tipBox:SetShown(#lines > 0)
+        self.tipBox:SetContentHeight(y + 4)
+        self.tipBox:ScrollToTop()
+    end
+
+    -- The preview's lines for the selected item; nil when it has none.
+    function s:TipLines()
+        local item = self.selected
+        if not item then return nil end
+        if not item.set then return self:ReadTip(item.id) end
+        if Items.SetPieces(item.id) then return nil end
+        return {
+            { left = item.name, r = 1, g = 0.82, b = 0 },
+            { left = "Item set " .. item.id },
+            { left = "This client can't list the set's pieces, so there's no preview. Into bags still gives every piece.",
+              r = 0.8, g = 0.8, b = 0.8 },
+        }
+    end
 
     -- Who, how many, how.
     local form = CreateFrame("Frame", nil, right)
@@ -199,6 +276,8 @@ UI:Screen("gift", { Build = function(parent)
     form:SetPoint("BOTTOMRIGHT", -12, 12)
     form:SetHeight(200)
     s.form = form
+    tipBox:SetPoint("BOTTOMRIGHT", form, "TOPRIGHT", 0, 8)
+    tipBox:HookScript("OnSizeChanged", function() if tipBox:IsShown() then s:DrawTip(s:TipLines() or {}) end end)
 
     local function caption(textValue, anchor, dy)
         local t = UI:Text(form, 11, "caption", C.label)
@@ -300,9 +379,8 @@ UI:Screen("gift", { Build = function(parent)
 
     function s:ShowItemPreview()
         local item = self.selected
-        self.tip:Hide()
         self.model:Hide(); self.modelHint:Hide()
-        if not item then return end
+        if not item then self.tipBox:Hide(); return end
         local pieces = item.set and Items.SetPieces(item.id) or nil
         local wearable = item.set and pieces ~= nil
             or (not item.set and ((C_Item and C_Item.IsEquippableItem and C_Item.IsEquippableItem(item.id))
@@ -321,21 +399,10 @@ UI:Screen("gift", { Build = function(parent)
             end
             tipLeft = MODEL_W + 16
         end
-        if not item.set then
-            self.tip:SetOwner(self.right, "ANCHOR_NONE")
-            self.tip:ClearAllPoints()
-            self.tip:SetPoint("TOPLEFT", self.right, "TOPLEFT", tipLeft, -36)
-            self.tip:SetHyperlink("item:" .. item.id)
-            self.tip:Show()
-        elseif not pieces then
-            self.tip:SetOwner(self.right, "ANCHOR_NONE")
-            self.tip:ClearAllPoints()
-            self.tip:SetPoint("TOPLEFT", self.right, "TOPLEFT", tipLeft, -36)
-            self.tip:AddLine(item.name, 1, 0.82, 0)
-            self.tip:AddLine("Item set " .. item.id, 1, 1, 1)
-            self.tip:AddLine("This client can't list the set's pieces, so there's no preview. Into bags still gives every piece.", 0.8, 0.8, 0.8, true)
-            self.tip:Show()
-        end
+        self.tipBox:ClearAllPoints()
+        self.tipBox:SetPoint("TOPLEFT", self.right, "TOPLEFT", tipLeft, -36)
+        self.tipBox:SetPoint("BOTTOMRIGHT", self.form, "TOPRIGHT", 0, 8)
+        self:DrawTip(self:TipLines() or {})
     end
 
     function s:Select(item)
@@ -397,6 +464,7 @@ UI:Screen("gift", { Build = function(parent)
         if s.selected and not s.selected.set then
             local info = Items.Info(s.selected.id)
             if info.name then s.pTitle:SetText(info.name) end
+            s:DrawTip(s:TipLines() or {})   -- the first read may have been "Retrieving item information"
         end
     end)
     return s

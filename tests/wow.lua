@@ -15,7 +15,7 @@ local function newFrame(kind, name)
                 __points = 0 }
     setmetatable(f, frameMT)
     M.frames[#M.frames + 1] = f
-    if name then _G[name] = f end
+    if name then _G[name] = f; f.__name = name end
     return f
 end
 
@@ -46,6 +46,20 @@ local methods = {
     GetTop = function() return 700 end,
     GetCenter = function() return 500, 400 end,
     GetEffectiveScale = function() return 1 end,
+    -- Tooltips: as in the game, an owned tooltip shows itself when filled, and its lines are the
+    -- <name>TextLeft<n> font strings.
+    SetOwner = function(self, owner) self.__owner = owner end,
+    ClearLines = function(self) self.__lines = {} end,
+    SetHyperlink = function(self, link)
+        self.__lines = { link }
+        if self.__name then
+            local fs = _G[self.__name .. "TextLeft1"] or newFrame("FontString", self.__name .. "TextLeft1")
+            fs:SetText(link)
+        end
+        if self.__owner then self.__shown = true end
+    end,
+    NumLines = function(self) return #(self.__lines or {}) end,
+    GetTextColor = function() return 1, 1, 1, 1 end,
     IsEnabled = function(self) return self.__enabled ~= false end,
     SetEnabled = function(self, v) self.__enabled = v and true or false end,
     Enable = function(self) self.__enabled = true end,
