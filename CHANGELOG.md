@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.0](https://github.com/blairham/Overseer/compare/v0.1.2...v0.2.0) (2026-12-15)
+
+
+### Added
+
+* enchant an equipped item, picking the enchant by name ([#13](https://github.com/blairham/Overseer/issues/13)) ([0d4c1d3](https://github.com/blairham/Overseer/commit/0d4c1d329e4e1b19441d9ac0b6923e2b35fef7e3))
+
 ## [0.1.2](https://github.com/blairham/Overseer/compare/v0.1.1...v0.1.2) (2026-12-15)
 
 
