@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.2](https://github.com/blairham/Overseer/compare/v0.1.1...v0.1.2) (2026-12-15)
+
+
+### Fixed
+
+* show the gift preview in the panel, not as a floating tooltip ([#11](https://github.com/blairham/Overseer/issues/11)) ([f95a157](https://github.com/blairham/Overseer/commit/f95a157395e7290268e22cfc41f88178f9a005ae))
+
 ## [0.1.1](https://github.com/blairham/Overseer/compare/v0.1.0...v0.1.1) (2026-12-14)
 
 
